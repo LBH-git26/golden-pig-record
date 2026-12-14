@@ -129,6 +129,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 <section>
   <h2>Stock balance (In − Out)</h2>
   <div class="bal" id="bal"></div>
+  <div id="recs" hidden>
   <div class="hd">
     <h2>Records</h2>
     <input type="month" class="filter" id="mo" aria-label="Filter by month">
@@ -137,7 +138,8 @@ th{font-size:13px;color:var(--mute);font-weight:600}
   <div class="cf" id="cf"><span id="cft"></span><button class="yes" id="cy" type="button">Delete</button><button id="cn" type="button">Cancel</button></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Name</th><th>In/Out</th><th>XS</th><th>13–16</th><th>17–20</th><th>20–25</th><th>30–40</th><th>40–50</th><th>Total</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
   <p id="empty" hidden>No records yet.</p>
-  <p><button class="link" id="chg" type="button">Owner access</button></p>
+  </div>
+  <p><button class="link" id="chg" type="button">Owner access (records &amp; Excel)</button></p>
   <div id="own" hidden><button class="link" id="o_staff" type="button">Change staff password</button> <button class="link" id="o_owner" type="button">Change owner password</button> <button class="link" id="o_exit" type="button">Exit owner access</button></div>
 </section>
 </div></main>
@@ -174,7 +176,7 @@ const say=(t,bad)=>{$("msg").textContent=t;$("msg").style.color=bad?"var(--out)"
 let owner=null;
 const G={
   unlock:["Staff only","Enter the password to open the Golden pig In/Out Record.","Password",null,"Enter"],
-  owner:["Owner access","Enter the owner password to download Excel and manage passwords.","Owner password",null,"Continue"],
+  owner:["Owner access","Enter the owner password to see all records, download Excel and manage passwords.","Owner password",null,"Continue"],
   staffpw:["Change staff password","Everyone will need the new password the next time the page locks.","New staff password","Confirm new staff password","Save"],
   ownerpw:["Change owner password","Only you should know this one.","New owner password","Confirm new owner password","Save"]
 };
@@ -190,14 +192,14 @@ function show(m){
   $("pw").value="";$("pw2").value="";$("gm").textContent="";
   $("pw").focus();
 }
-function ownerUI(){const on=!!owner;$("dl").hidden=!(on&&window.XLSX);$("own").hidden=!on;$("chg").hidden=on}
+function ownerUI(){const on=!!owner;$("recs").hidden=!on;if(!on){rows=[];$("tb").innerHTML=""}$("dl").hidden=!(on&&window.XLSX);$("own").hidden=!on;$("chg").hidden=on}
 function openPage(){$("gate").hidden=true;$("main").hidden=false;$("lk").hidden=false;$("sv").disabled=false;ownerUI();poke();load();clearInterval(poll);poll=setInterval(load,10000)}
 function lockNow(){pw=null;owner=null;rows=[];clearInterval(poll);$("tb").innerHTML="";$("bal").innerHTML="";$("stat").textContent="Locked";ownerUI();show("unlock")}
 $("lk").addEventListener("click",lockNow);
 $("chg").addEventListener("click",()=>show("owner"));
 $("o_staff").addEventListener("click",()=>show("staffpw"));
 $("o_owner").addEventListener("click",()=>show("ownerpw"));
-$("o_exit").addEventListener("click",()=>{owner=null;ownerUI()});
+$("o_exit").addEventListener("click",()=>{owner=null;ownerUI();load()});
 $("gc").addEventListener("click",()=>{if(pw)openPage();else show("unlock")});
 $("gf").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -224,37 +226,25 @@ function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if(pw)lockNow()},IDLE)
 ["pointerdown","pointermove","keydown","input","scroll","touchstart","wheel"].forEach(ev=>addEventListener(ev,()=>{if(pw)poke()},{passive:true,capture:true}));
 
 /* ---------- data ---------- */
+let bal={};
 async function load(){
   if(!pw)return;
   try{
-    const d=await rpc("gp_list",{p_pw:pw});
+    const b=await rpc("gp_balance",{p_pw:pw});
     if(!pw)return;
-    rows=(d||[]).map(r=>({...r,date:r.record_date}));
-    $("stat").textContent=`Live · ${rows.length} records`;render();
-  }catch(err){if(err.bad)lockNow();else $("stat").textContent="Offline — retrying…"}
+    bal=(b&&b[0])||{};
+    if(owner){
+      const d=await rpc("gp_records",{p_admin:owner});
+      if(!owner)return;
+      rows=(d||[]).map(r=>({...r,date:r.record_date}));
+    }else rows=[];
+    const u=bal.updated_at?new Date(bal.updated_at).toLocaleString("en-SG",{dateStyle:"medium",timeStyle:"short"}):"";
+    $("stat").textContent=owner?`Live · ${rows.length} records`:(u?`Live · last entry ${u}`:"Live");
+    render();
+  }catch(err){if(err.bad)lockNow();else if(err.owner){owner=null;ownerUI();say("Owner access ended.",1)}else $("stat").textContent="Offline — retrying…"}
 }
-$("f").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const name=$("nm").value.trim(),date=$("dt").value,t=sumUp();
-  if(!name)return say("Please enter your name.",1);
-  if(!date)return say("Please pick a date.",1);
-  if(!t)return say("Enter at least one quantity.",1);
-  if(!pw)return;
-  const a={p_pw:pw,p_name:name,p_date:date,p_movement:mv};SZ.forEach(([k])=>a["p_"+k]=qty(k));
-  $("sv").disabled=true;
-  try{
-    await rpc("gp_add",a);
-    try{localStorage.setItem("gp_name",name)}catch(e){}
-    SZ.forEach(([k])=>$("q_"+k).value=0);sumUp();
-    say(`Saved: ${mv} ${t} pigs on ${date}.`);load();
-  }catch(err){if(err.bad)lockNow();else say("Could not save. Check your internet and try again.",1)}
-  $("sv").disabled=false;
-});
-const filtered=()=>{const m=$("mo").value;return m?rows.filter(r=>(r.date||"").startsWith(m)):rows};
 function render(){
-  const bal={};SZ.forEach(([k])=>bal[k]=0);
-  rows.forEach(r=>SZ.forEach(([k])=>bal[k]+=(r.movement==="Out"?-1:1)*(+r[k]||0)));
-  $("bal").innerHTML=SZ.map(([k,l])=>`<div class="${bal[k]<0?"neg":""}"><b>${bal[k]}</b><small>${l}</small></div>`).join("");
+  $("bal").innerHTML=SZ.map(([k,l])=>{const v=+bal[k]||0;return `<div class="${v<0?"neg":""}"><b>${v}</b><small>${l}</small></div>`}).join("");
   const list=filtered();
   $("tb").innerHTML=list.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.name)}</td><td class="mv ${r.movement==="Out"?"Out":"In"}">${r.movement==="Out"?"Out":"In"}</td>${SZ.map(([k])=>`<td>${+r[k]||0}</td>`).join("")}<td><b>${+r.total||0}</b></td><td><button class="del" data-id="${+r.id}" aria-label="Delete record">×</button></td></tr>`).join("");
   $("empty").hidden=list.length>0;
@@ -262,7 +252,7 @@ function render(){
 $("mo").addEventListener("input",render);
 $("tb").addEventListener("click",e=>{const b=e.target.closest(".del");if(!b)return;pend=+b.dataset.id;const r=rows.find(x=>+x.id===pend);if(!r)return;$("cft").textContent=`Delete ${r.movement} record of ${r.total} pigs on ${r.date} by ${r.name}?`;$("cf").classList.add("on")});
 $("cn").addEventListener("click",()=>{$("cf").classList.remove("on");pend=null});
-$("cy").addEventListener("click",async()=>{if(!pend||!pw)return;try{await rpc("gp_delete",{p_pw:pw,p_id:pend});load()}catch(e){say("Could not delete.",1)}$("cf").classList.remove("on");pend=null});
+$("cy").addEventListener("click",async()=>{if(!pend||!owner)return;try{await rpc("gp_remove",{p_admin:owner,p_id:pend});load()}catch(e){say("Could not delete.",1)}$("cf").classList.remove("on");pend=null});
 
 /* ---------- excel ---------- */
 $("dl").addEventListener("click",()=>{

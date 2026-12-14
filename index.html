@@ -137,7 +137,8 @@ th{font-size:13px;color:var(--mute);font-weight:600}
   <div class="cf" id="cf"><span id="cft"></span><button class="yes" id="cy" type="button">Delete</button><button id="cn" type="button">Cancel</button></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Name</th><th>In/Out</th><th>XS</th><th>13–16</th><th>17–20</th><th>20–25</th><th>30–40</th><th>40–50</th><th>Total</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
   <p id="empty" hidden>No records yet.</p>
-  <p><button class="link" id="chg" type="button">Change password</button></p>
+  <p><button class="link" id="chg" type="button">Owner access</button></p>
+  <div id="own" hidden><button class="link" id="o_staff" type="button">Change staff password</button> <button class="link" id="o_owner" type="button">Change owner password</button> <button class="link" id="o_exit" type="button">Exit owner access</button></div>
 </section>
 </div></main>
 
@@ -154,7 +155,7 @@ let mv="In",rows=[],pend=null,pw=null,mode="unlock",poll=null,idleT=null;
 async function rpc(fn,args){
   const r=await fetch(API+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify(args)});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
-  if(!r.ok){const e=new Error((j&&j.message)||("HTTP "+r.status));e.bad=/wrong password/i.test(e.message);throw e}
+  if(!r.ok){const e=new Error((j&&j.message)||("HTTP "+r.status));e.bad=/^wrong password/i.test(e.message);e.owner=/wrong owner password/i.test(e.message);throw e}
   return j;
 }
 
@@ -170,39 +171,52 @@ document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",(
 const say=(t,bad)=>{$("msg").textContent=t;$("msg").style.color=bad?"var(--out)":"var(--in)"};
 
 /* ---------- lock ---------- */
+let owner=null;
+const G={
+  unlock:["Staff only","Enter the password to open the Golden pig In/Out Record.","Password",null,"Enter"],
+  owner:["Owner access","Enter the owner password to download Excel and manage passwords.","Owner password",null,"Continue"],
+  staffpw:["Change staff password","Everyone will need the new password the next time the page locks.","New staff password","Confirm new staff password","Save"],
+  ownerpw:["Change owner password","Only you should know this one.","New owner password","Confirm new owner password","Save"]
+};
 function show(m){
-  mode=m;const ch=m==="change";
+  mode=m;const g=G[m];
   $("gate").hidden=false;$("main").hidden=true;$("lk").hidden=true;
-  $("gt").textContent=ch?"Change password":"Staff only";
-  $("gp").textContent=ch?"Enter the current password, then the new one. Everyone will need the new password.":"Enter the password to open the Golden pig In/Out Record.";
-  $("pwl").textContent=ch?"Current password":"Password";
+  $("gt").textContent=g[0];$("gp").textContent=g[1];$("pwl").textContent=g[2];
   ["pw","pwl","gb"].forEach(i=>$(i).hidden=false);
-  ["pw2","pw2l"].forEach(i=>$(i).hidden=!ch);
-  $("pw2l").textContent="New password";
-  $("gc").hidden=!ch;
-  $("gb").textContent=ch?"Save new password":"Enter";
+  ["pw2","pw2l"].forEach(i=>$(i).hidden=!g[3]);
+  if(g[3])$("pw2l").textContent=g[3];
+  $("gc").hidden=m==="unlock";
+  $("gb").textContent=g[4];
   $("pw").value="";$("pw2").value="";$("gm").textContent="";
   $("pw").focus();
 }
-function openPage(){$("gate").hidden=true;$("main").hidden=false;$("lk").hidden=false;$("sv").disabled=false;poke();load();clearInterval(poll);poll=setInterval(load,10000)}
-function lockNow(){pw=null;rows=[];clearInterval(poll);$("tb").innerHTML="";$("bal").innerHTML="";$("stat").textContent="Locked";show("unlock")}
+function ownerUI(){const on=!!owner;$("dl").hidden=!(on&&window.XLSX);$("own").hidden=!on;$("chg").hidden=on}
+function openPage(){$("gate").hidden=true;$("main").hidden=false;$("lk").hidden=false;$("sv").disabled=false;ownerUI();poke();load();clearInterval(poll);poll=setInterval(load,10000)}
+function lockNow(){pw=null;owner=null;rows=[];clearInterval(poll);$("tb").innerHTML="";$("bal").innerHTML="";$("stat").textContent="Locked";ownerUI();show("unlock")}
 $("lk").addEventListener("click",lockNow);
-$("chg").addEventListener("click",()=>show("change"));
+$("chg").addEventListener("click",()=>show("owner"));
+$("o_staff").addEventListener("click",()=>show("staffpw"));
+$("o_owner").addEventListener("click",()=>show("ownerpw"));
+$("o_exit").addEventListener("click",()=>{owner=null;ownerUI()});
 $("gc").addEventListener("click",()=>{if(pw)openPage();else show("unlock")});
 $("gf").addEventListener("submit",async e=>{
   e.preventDefault();
   const p=$("pw").value;if(!p){$("gm").textContent="Enter the password.";return}
+  if(G[mode][3]&&p!==$("pw2").value){$("gm").textContent="The two passwords don't match.";return}
   $("gb").disabled=true;$("gm").textContent="Checking…";
   try{
-    if(mode==="change"){
-      const n=$("pw2").value;
-      if(n.length<4){$("gm").textContent="New password needs at least 4 characters."}
-      else{await rpc("gp_set_password",{p_old:p,p_new:n});pw=n;$("gm").textContent="";openPage();say("Password changed. Tell your colleagues the new one.")}
-    }else{
-      const ok=await rpc("gp_check",{p_pw:p});
-      if(ok){pw=p;$("gm").textContent="";openPage()}else{$("gm").textContent="Wrong password.";$("pw").select()}
+    if(mode==="unlock"){
+      if(await rpc("gp_check",{p_pw:p})){pw=p;$("gm").textContent="";openPage()}else{$("gm").textContent="Wrong password.";$("pw").select()}
+    }else if(mode==="owner"){
+      if(await rpc("gp_admin_check",{p_admin:p})){owner=p;openPage();say("Owner access on. It turns off when the page locks.")}else{$("gm").textContent="Wrong owner password.";$("pw").select()}
+    }else if(mode==="staffpw"){
+      if(p.length<4){$("gm").textContent="Use at least 4 characters."}
+      else{await rpc("gp_set_password",{p_admin:owner,p_new:p});pw=p;openPage();say("Staff password changed. Tell your colleagues the new one.")}
+    }else if(mode==="ownerpw"){
+      if(p.length<6){$("gm").textContent="Use at least 6 characters."}
+      else{await rpc("gp_set_admin_password",{p_admin:owner,p_new:p});owner=p;openPage();say("Owner password changed.")}
     }
-  }catch(err){$("gm").textContent=err.bad?"Wrong password.":"Can't reach the server. Check your internet and try again."}
+  }catch(err){$("gm").textContent=err.owner?"Owner access expired. Lock and log in again.":err.bad?"Wrong password.":"Can't reach the server. Check your internet and try again."}
   $("gb").disabled=false;
 });
 const IDLE=30000;
@@ -251,8 +265,8 @@ $("cn").addEventListener("click",()=>{$("cf").classList.remove("on");pend=null})
 $("cy").addEventListener("click",async()=>{if(!pend||!pw)return;try{await rpc("gp_delete",{p_pw:pw,p_id:pend});load()}catch(e){say("Could not delete.",1)}$("cf").classList.remove("on");pend=null});
 
 /* ---------- excel ---------- */
-$("dl").hidden=!window.XLSX;
 $("dl").addEventListener("click",()=>{
+  if(!owner)return;
   const list=filtered().slice().reverse();
   const data=list.map(r=>{const o={Date:r.date,Name:r.name,Movement:r.movement};SZ.forEach(([k,l])=>o[l]=+r[k]||0);o.Total=+r.total||0;o["Entered at"]=r.created_at?new Date(r.created_at).toLocaleString("en-SG"):"";return o});
   const wb=XLSX.utils.book_new();

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden pig In/Out Record</title>
+<meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170b08);--ink:light-dark(#22110c,#f6ece6);--mute:light-dark(#6e5a52,#bfa79c);--red:#8e1d12;--gold:#f2b233;--card:light-dark(#fbf6f2,#24130e);--line:light-dark(#e8dcd4,#3d241c);--in:light-dark(#1d6b3a,#6fd39a);--out:light-dark(#a3261a,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff6ea;padding:26px 0 22px}
+header .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header svg{flex:none}
+header h1{font-size:clamp(28px,5vw,44px);font-weight:700}
+header p{margin:4px 0 0;color:#f7d9b0}
+#stat{margin-left:auto;font-size:14px;color:#f7d9b0}
+</style>
+<header><div class="wrap">
+  <svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true"><ellipse cx="30" cy="27" rx="24" ry="15" fill="#f2b233"/><circle cx="52" cy="22" r="10" fill="#e8a024"/><ellipse cx="59" cy="24" rx="4" ry="3.2" fill="#c97f14"/><circle cx="54" cy="18" r="1.6" fill="#3a1a0a"/><path d="M47 13l3-7 4 7z" fill="#c97f14"/><path d="M6 24c-5-2-5 6 0 4" stroke="#c97f14" stroke-width="2.5" fill="none"/><rect x="14" y="38" width="5" height="8" rx="2" fill="#c97f14"/><rect x="38" y="38" width="5" height="8" rx="2" fill="#c97f14"/></svg>
+  <div><h1>Golden pig In/Out Record</h1><p>李炳鴻 · Production movement log</p></div>
+  <div id="stat" aria-live="polite">Connecting…</div>
+  <button id="lk" type="button" hidden>Lock</button>
+</div></header>
+
+<style>
+#gate{padding:48px 0 64px}
+#gate form{max-width:420px;margin:0 auto}
+#gate input{width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:12px}
+#gate p{color:var(--mute);margin:0 0 16px}
+#gm{min-height:24px;color:var(--out)!important;font-weight:600;margin:10px 0 0!important}
+.link{border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px;font-size:14px}
+#lk{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #f7d9b0;background:none;color:#fff6ea;cursor:pointer;font-size:14px}
+</style>
+<section id="gate"><div class="wrap">
+<form id="gf" novalidate>
+  <h2 id="gt">Loading…</h2>
+  <p id="gp">Checking access.</p>
+  <label class="f" for="pw" id="pwl" hidden>Password</label>
+  <input type="password" id="pw" autocomplete="current-password" hidden>
+  <label class="f" for="pw2" id="pw2l" hidden>Confirm password</label>
+  <input type="password" id="pw2" autocomplete="new-password" hidden>
+  <button class="save" id="gb" type="submit" hidden>Enter</button>
+  <button class="link" id="gc" type="button" hidden>Cancel</button>
+  <p id="gm" aria-live="polite"></p>
+</form>
+</div></section>
+<style>
+main{padding:26px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+form h2,section h2{font-size:24px;margin-bottom:14px}
+label.f{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
+input[type=text],input[type=date]{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.seg button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:18px;cursor:pointer}
+.seg button[aria-pressed=true].in{background:var(--in);border-color:var(--in);color:#fff}
+.seg button[aria-pressed=true].out{background:var(--out);border-color:var(--out);color:#fff}
+.sizes{display:grid;gap:8px;margin-bottom:18px}
+.sz{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.sz span{flex:1;font-weight:600}
+.sz small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer}
+.step input{width:70px;height:44px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700}
+.total{display:flex;justify-content:space-between;font-weight:600;margin-bottom:14px}
+.save{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:18px;cursor:pointer}
+.save:disabled{opacity:.5;cursor:not-allowed}
+#msg{min-height:24px;margin:10px 0 0;font-weight:600}
+</style>
+<main id="main" hidden><div class="wrap grid">
+<form id="f" novalidate>
+  <h2>New record</h2>
+  <div class="row2">
+    <div><label class="f" for="nm">Name</label><input type="text" id="nm" autocomplete="name" placeholder="Your name"></div>
+    <div><label class="f" for="dt">Date of record</label><input type="date" id="dt"></div>
+  </div>
+  <label class="f">Movement</label>
+  <div class="seg" role="group" aria-label="Movement">
+    <button type="button" class="in" data-m="In" aria-pressed="true">⬇ In</button>
+    <button type="button" class="out" data-m="Out" aria-pressed="false">⬆ Out</button>
+  </div>
+  <label class="f">Size ranges — quantity</label>
+  <div class="sizes" id="sizes"></div>
+  <div class="total"><span>Total pigs</span><span id="tot">0</span></div>
+  <button class="save" id="sv" type="submit" disabled>Save record</button>
+  <p id="msg" aria-live="polite"></p>
+</form>
+
+<style>
+.bal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:26px}
+@media(max-width:480px){.bal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bal div{border:1px solid var(--line);border-radius:12px;padding:12px}
+.bal b{display:block;font:700 32px/1.1 Outfit,sans-serif}
+.bal small{color:var(--mute);font-size:13px}
+.bal .neg b{color:var(--out)}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.hd h2{margin:0}
+.dl{margin-left:auto;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:#2a1305;font-weight:700;cursor:pointer}
+.filter{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.mv{font-weight:700}.mv.In{color:var(--in)}.mv.Out{color:var(--out)}
+.del{border:0;background:none;color:var(--mute);cursor:pointer;min-width:44px;min-height:36px;font-size:18px}
+#empty{color:var(--mute);padding:14px 0}
+.cf{display:none;gap:8px;align-items:center;margin:8px 0;padding:10px;border:1px solid var(--out);border-radius:10px;flex-wrap:wrap}
+.cf.on{display:flex}
+.cf button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.cf .yes{background:var(--out);color:#fff;border-color:var(--out)}
+</style>
+<section>
+  <h2>Stock balance (In − Out)</h2>
+  <div class="bal" id="bal"></div>
+  <div class="hd">
+    <h2>Records</h2>
+    <input type="month" class="filter" id="mo" aria-label="Filter by month">
+    <button class="dl" id="dl" type="button" hidden>Download Excel</button>
+  </div>
+  <div class="cf" id="cf"><span id="cft"></span><button class="yes" id="cy" type="button">Delete</button><button id="cn" type="button">Cancel</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Name</th><th>In/Out</th><th>XS</th><th>13–16</th><th>17–20</th><th>20–25</th><th>30–40</th><th>40–50</th><th>Total</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  <p id="empty" hidden>No records yet.</p>
+  <p><button class="link" id="chg" type="button">Change password</button></p>
+</section>
+</div></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const API="https://urhzzrjtmwkbsoyuwvnb.supabase.co",KEY="sb_publishable_k_nadD0g16vnwJHxd8i3ig_kc_kRjcF";
+const SZ=[["xs","XS Golden Pig"],["s13","13–16kg"],["s17","17–20kg"],["s20","20–25kg"],["s30","30–40kg"],["s40","40–50kg"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let mv="In",rows=[],pend=null,pw=null,mode="unlock",poll=null,idleT=null;
+
+async function rpc(fn,args){
+  const r=await fetch(API+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify(args)});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const e=new Error((j&&j.message)||("HTTP "+r.status));e.bad=/wrong password/i.test(e.message);throw e}
+  return j;
+}
+
+$("sizes").innerHTML=SZ.map(([k,l])=>`<div class="sz"><span>${l}</span><div class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="Less ${l}">−</button><input id="q_${k}" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="${l} quantity"><button type="button" data-k="${k}" data-d="1" aria-label="More ${l}">+</button></div></div>`).join("");
+$("dt").value=today();
+try{$("nm").value=localStorage.getItem("gp_name")||""}catch(e){}
+
+const qty=k=>Math.max(0,Math.floor(+$("q_"+k).value||0));
+const sumUp=()=>{const t=SZ.reduce((a,[k])=>a+qty(k),0);$("tot").textContent=t;return t};
+$("sizes").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const i=$("q_"+b.dataset.k);i.value=Math.max(0,(+i.value||0)+ +b.dataset.d);sumUp()});
+$("sizes").addEventListener("input",sumUp);
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{mv=b.dataset.m;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+const say=(t,bad)=>{$("msg").textContent=t;$("msg").style.color=bad?"var(--out)":"var(--in)"};
+
+/* ---------- lock ---------- */
+function show(m){
+  mode=m;const ch=m==="change";
+  $("gate").hidden=false;$("main").hidden=true;$("lk").hidden=true;
+  $("gt").textContent=ch?"Change password":"Staff only";
+  $("gp").textContent=ch?"Enter the current password, then the new one. Everyone will need the new password.":"Enter the password to open the Golden pig In/Out Record.";
+  $("pwl").textContent=ch?"Current password":"Password";
+  ["pw","pwl","gb"].forEach(i=>$(i).hidden=false);
+  ["pw2","pw2l"].forEach(i=>$(i).hidden=!ch);
+  $("pw2l").textContent="New password";
+  $("gc").hidden=!ch;
+  $("gb").textContent=ch?"Save new password":"Enter";
+  $("pw").value="";$("pw2").value="";$("gm").textContent="";
+  $("pw").focus();
+}
+function openPage(){$("gate").hidden=true;$("main").hidden=false;$("lk").hidden=false;$("sv").disabled=false;poke();load();clearInterval(poll);poll=setInterval(load,10000)}
+function lockNow(){pw=null;rows=[];clearInterval(poll);$("tb").innerHTML="";$("bal").innerHTML="";$("stat").textContent="Locked";show("unlock")}
+$("lk").addEventListener("click",lockNow);
+$("chg").addEventListener("click",()=>show("change"));
+$("gc").addEventListener("click",()=>{if(pw)openPage();else show("unlock")});
+$("gf").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const p=$("pw").value;if(!p){$("gm").textContent="Enter the password.";return}
+  $("gb").disabled=true;$("gm").textContent="Checking…";
+  try{
+    if(mode==="change"){
+      const n=$("pw2").value;
+      if(n.length<4){$("gm").textContent="New password needs at least 4 characters."}
+      else{await rpc("gp_set_password",{p_old:p,p_new:n});pw=n;$("gm").textContent="";openPage();say("Password changed. Tell your colleagues the new one.")}
+    }else{
+      const ok=await rpc("gp_check",{p_pw:p});
+      if(ok){pw=p;$("gm").textContent="";openPage()}else{$("gm").textContent="Wrong password.";$("pw").select()}
+    }
+  }catch(err){$("gm").textContent=err.bad?"Wrong password.":"Can't reach the server. Check your internet and try again."}
+  $("gb").disabled=false;
+});
+const IDLE=30000;
+function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if(pw)lockNow()},IDLE)}
+["pointerdown","pointermove","keydown","input","scroll","touchstart","wheel"].forEach(ev=>addEventListener(ev,()=>{if(pw)poke()},{passive:true,capture:true}));
+
+/* ---------- data ---------- */
+async function load(){
+  if(!pw)return;
+  try{
+    const d=await rpc("gp_list",{p_pw:pw});
+    if(!pw)return;
+    rows=(d||[]).map(r=>({...r,date:r.record_date}));
+    $("stat").textContent=`Live · ${rows.length} records`;render();
+  }catch(err){if(err.bad)lockNow();else $("stat").textContent="Offline — retrying…"}
+}
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=$("nm").value.trim(),date=$("dt").value,t=sumUp();
+  if(!name)return say("Please enter your name.",1);
+  if(!date)return say("Please pick a date.",1);
+  if(!t)return say("Enter at least one quantity.",1);
+  if(!pw)return;
+  const a={p_pw:pw,p_name:name,p_date:date,p_movement:mv};SZ.forEach(([k])=>a["p_"+k]=qty(k));
+  $("sv").disabled=true;
+  try{
+    await rpc("gp_add",a);
+    try{localStorage.setItem("gp_name",name)}catch(e){}
+    SZ.forEach(([k])=>$("q_"+k).value=0);sumUp();
+    say(`Saved: ${mv} ${t} pigs on ${date}.`);load();
+  }catch(err){if(err.bad)lockNow();else say("Could not save. Check your internet and try again.",1)}
+  $("sv").disabled=false;
+});
+const filtered=()=>{const m=$("mo").value;return m?rows.filter(r=>(r.date||"").startsWith(m)):rows};
+function render(){
+  const bal={};SZ.forEach(([k])=>bal[k]=0);
+  rows.forEach(r=>SZ.forEach(([k])=>bal[k]+=(r.movement==="Out"?-1:1)*(+r[k]||0)));
+  $("bal").innerHTML=SZ.map(([k,l])=>`<div class="${bal[k]<0?"neg":""}"><b>${bal[k]}</b><small>${l}</small></div>`).join("");
+  const list=filtered();
+  $("tb").innerHTML=list.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.name)}</td><td class="mv ${r.movement==="Out"?"Out":"In"}">${r.movement==="Out"?"Out":"In"}</td>${SZ.map(([k])=>`<td>${+r[k]||0}</td>`).join("")}<td><b>${+r.total||0}</b></td><td><button class="del" data-id="${+r.id}" aria-label="Delete record">×</button></td></tr>`).join("");
+  $("empty").hidden=list.length>0;
+}
+$("mo").addEventListener("input",render);
+$("tb").addEventListener("click",e=>{const b=e.target.closest(".del");if(!b)return;pend=+b.dataset.id;const r=rows.find(x=>+x.id===pend);if(!r)return;$("cft").textContent=`Delete ${r.movement} record of ${r.total} pigs on ${r.date} by ${r.name}?`;$("cf").classList.add("on")});
+$("cn").addEventListener("click",()=>{$("cf").classList.remove("on");pend=null});
+$("cy").addEventListener("click",async()=>{if(!pend||!pw)return;try{await rpc("gp_delete",{p_pw:pw,p_id:pend});load()}catch(e){say("Could not delete.",1)}$("cf").classList.remove("on");pend=null});
+
+/* ---------- excel ---------- */
+$("dl").hidden=!window.XLSX;
+$("dl").addEventListener("click",()=>{
+  const list=filtered().slice().reverse();
+  const data=list.map(r=>{const o={Date:r.date,Name:r.name,Movement:r.movement};SZ.forEach(([k,l])=>o[l]=+r[k]||0);o.Total=+r.total||0;o["Entered at"]=r.created_at?new Date(r.created_at).toLocaleString("en-SG"):"";return o});
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),"Records");
+  const bal=SZ.map(([k,l])=>{let i=0,o=0;rows.forEach(r=>{const q=+r[k]||0;r.movement==="Out"?o+=q:i+=q});return{"Size range":l,"Total In":i,"Total Out":o,Balance:i-o}});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(bal),"Balance");
+  XLSX.writeFile(wb,`Golden pig In-Out Record ${today()}.xlsx`);
+});
+
+$("stat").textContent="Locked";
+show("unlock");
+}
+</script>
+</body>
+</html>
